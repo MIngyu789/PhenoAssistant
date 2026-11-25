@@ -6,6 +6,8 @@ whole transcript. We wrap every tool so its stdout is redirected to stderr for
 the duration of the call - applied once here, so no individual tool has to
 remember to be quiet.
 """
+import warnings
+warnings.filterwarnings("ignore")
 import contextlib
 import functools
 import inspect
@@ -15,7 +17,11 @@ import logging
 logging.getLogger("autogen").setLevel(logging.ERROR)
 logging.getLogger("autogen.oai.client").setLevel(logging.ERROR)
 from mcp.server.fastmcp import FastMCP
-from tool_registry import TOOL_REGISTRY
+
+# Imports can trigger third-party progress bars or configuration warnings.
+# MCP uses stdout for JSON-RPC, so keep import-time output off that stream.
+with contextlib.redirect_stdout(sys.stderr):
+    from tool_registry import TOOL_REGISTRY
 
 mcp = FastMCP("phenoassistant")
 

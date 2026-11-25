@@ -3,8 +3,14 @@ import os, sys
 from typing import Annotated, Optional, Dict, Any, List
 import pandas as pd
 from pandasai import Agent, SmartDataframe
-from pandasai.skills import skill
-from pandasai.llm import AzureOpenAI
+#from pandasai.skills import skill
+try:
+    from pandasai.llm import AzureOpenAI
+except ImportError:
+    try:
+        from pandasai.llm.azure_openai import AzureOpenAI
+    except ImportError:
+        AzureOpenAI = None
 from functions.generic_tools import set_env_vars
 set_env_vars("./.env.yaml")
 
@@ -53,7 +59,7 @@ try:
             deployment_name=os.environ['MODEL_NAME'],
         )
 except Exception as e:
-    print(f"Warning: table-analyser LLM (pdsllm) not configured: {e}")
+    print(f"Warning: table-analyser LLM (pdsllm) not configured: {e}", file=sys.stderr)
     pdsllm = None
 
 def save_csv(df: pd.DataFrame,

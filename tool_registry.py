@@ -1,5 +1,5 @@
 """tool_registry.py — single source of truth for which functions become MCP tools.
-Each entry: (function_object, name, description), copied verbatim from agents.py."""
+Each entry is (function_object, public tool name, description)."""
 
 from functions.stat_test import perform_anova, perform_tukey_test
 from functions.generic_tools import calculator, make_dir, get_model_zoo

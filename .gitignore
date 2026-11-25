@@ -1,5 +1,7 @@
 .env
 .env.yaml
+.DS_Store
+.ipynb_checkpoints/
 poc_stage3.py
 __pycache__/
 .venv312/

@@ -11,7 +11,28 @@ import torch
 import pandas as pd
 import json
 
-from autogen.agentchat.contrib.img_utils import get_pil_image, get_image_data, pil_to_data_uri
+#from autogen.agentchat.contrib.img_utils import get_pil_image, get_image_data, pil_to_data_uri
+# --- 替代 autogen 的轻量级图像处理函数 ---
+import base64
+from io import BytesIO
+from PIL import Image
+import requests
+
+def get_pil_image(image_path_or_url):
+    if image_path_or_url.startswith("http"):
+        response = requests.get(image_path_or_url)
+        return Image.open(BytesIO(response.content))
+    return Image.open(image_path_or_url)
+
+def get_image_data(image_path):
+    with open(image_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
+
+def pil_to_data_uri(img):
+    buffered = BytesIO()
+    img.save(buffered, format="JPEG")
+    img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
+    return f"data:image/jpeg;base64,{img_str}"
 from langchain.tools import BaseTool
 from huggingface_hub import login, HfApi, delete_repo
 from omegaconf import OmegaConf

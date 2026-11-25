@@ -2,8 +2,17 @@ import os
 import json
 from datasets import Dataset, Features, ClassLabel, Value, Image, DatasetDict, DatasetInfo
 from PIL import Image as PILImage
-from huggingface_hub import HfApi, HfFolder, login, model_info, dataset_info, hf_hub_download
+from huggingface_hub import HfApi, login, model_info, dataset_info, hf_hub_download
 from huggingface_hub.utils import HfHubHTTPError
+
+try:
+    from huggingface_hub import HfFolder
+except ImportError:
+    class HfFolder:
+        @staticmethod
+        def get_token():
+            from huggingface_hub import get_token
+            return get_token()
 import glob
 import pandas as pd
 from typing import Annotated, List, Optional, Union
