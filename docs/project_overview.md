@@ -13,6 +13,7 @@ These entry points serve different purposes:
 | Entry point | What it does |
 | --- | --- |
 | `python chat.py` | Starts a one-task terminal chat and passes the user's request to `user_proxy` and `manager` in `agents.py`. |
+| `python -m uvicorn api:app --host 127.0.0.1 --port 8000` | Starts the local FastAPI HTTP interface for a browser frontend. |
 | `demos/demo.ipynb` | Demonstrates an assistant workflow with project data and results. |
 | Notebooks under `demos/cases/`, `demos/evaluations/`, and `demos/pipelines/` | Preserve case-study conversations, evaluation runs, and pipeline-reproduction experiments. They are research artifacts, not steps in the terminal chat startup. |
 | `python call_tool.py <tool_name> '<json arguments>'` | Calls a single registered MCP tool directly, without manager-based tool selection. |
@@ -32,10 +33,20 @@ Notebook runs can require project data, model checkpoints, a GPU, provider crede
 
 The server is started on demand by the bridge; `mcp.run()` currently uses the SDK's default stdio transport. It is not currently a persistent HTTP service.
 
+### Browser request flow
+
+1. A React or other browser frontend sends JSON to `POST /api/chat` on the FastAPI service.
+2. `api.py` creates an isolated manager conversation for that request and returns the final text as JSON.
+3. The manager selects from `TOOL_REGISTRY`; the existing wrappers in `bridge_factory.py` start `server.py` over MCP stdio and invoke the selected tool.
+4. The tool result returns through the manager and FastAPI to the browser.
+
+`GET /health` reports whether the HTTP service is running. `GET /api/tools` lists tool names and descriptions for a frontend. FastAPI's generated interactive API documentation is at `/docs` while the local service is running. Configure browser origins with `PHENO_API_ALLOWED_ORIGINS` (comma-separated); the defaults allow the common local React development URLs on port 3000.
+
 ## Repository map
 
 - `agents.py` — agent configuration and registration of assistant-facing tool wrappers.
 - `chat.py` — one-request interactive terminal entry point.
+- `api.py` — FastAPI HTTP endpoints for health, tool listing, and manager chat requests.
 - `bridge_factory.py` — builds synchronous wrappers around MCP stdio calls.
 - `tool_registry.py` — the single list of functions and descriptions exposed through MCP (currently 25 entries).
 - `server.py` — constructs a FastMCP server from that registry and redirects tool stdout away from the MCP protocol stream.
@@ -77,13 +88,14 @@ Tool calls execute in the Python process hosting the MCP server, which the bridg
 
 - The project has a terminal chat entry point and an agent manager.
 - Tools can be called via a local MCP stdio subprocess.
-- There is no project-owned browser frontend, HTTP chat endpoint, or multi-user session store in the current code.
-- FastAPI is pinned in `environment.yml`, but that only makes the package available in that environment; no FastAPI application or route is defined in the source tree.
+- There is no project-owned browser frontend or persistent multi-user session store.
+- `api.py` provides an initial local FastAPI bridge from browser requests to the existing manager and MCP stdio tools. This preserves MCP rather than replacing it.
+- This is a local development bridge, not a production multi-user service. The registered tools include code execution and file-writing capabilities. Before exposing it beyond localhost, add proper user authentication, authorization, request limits, and per-user file/resource isolation. CORS only controls browser access; it is not authentication. `PHENO_API_TOKEN` can require a bearer token for `/api/tools` and `/api/chat`, but a token embedded in a public browser app is not a production security boundary.
 
 
-### Is FastAPI required?
+### Why FastAPI?
 
-No. 
+FastAPI is the chosen HTTP layer for the initial web integration because it is already pinned in `environment.yml` and provides typed JSON endpoints and generated OpenAPI documentation. The React client calls this API over HTTP; the API continues to use the existing AutoGen manager and MCP stdio bridge. FastAPI does not replace MCP, and the API is not yet a deployed public service.
 
 ### Comparable project patterns
 

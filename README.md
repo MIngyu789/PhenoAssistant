@@ -52,7 +52,7 @@ For a map of the code, the available entry points, the cleanup decisions, and th
 
 ### Repository layout
 
-- `agents.py`, `chat.py`, and `bridge_factory.py` define the assistant and terminal chat flow.
+- `agents.py`, `chat.py`, `bridge_factory.py`, and `api.py` define the assistant, terminal chat flow, and local FastAPI interface.
 - `functions/` contains tool implementations; `tool_registry.py` exposes the selected functions as MCP tools.
 - `server.py`, `smoke_test.py`, and `call_tool.py` run and inspect the MCP server.
 - `demos/cases/`, `demos/evaluations/`, and `demos/pipelines/` contain the case, evaluation, and pipeline notebooks; `demos/demo.ipynb` is the general demo.
@@ -80,6 +80,16 @@ The included `environment.yml` is pinned to Linux x86_64 and CUDA dependencies. 
    - `wget -O ./models/sam_vit_h_4b8939.pth https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth`
 6. Copy `.env.yaml.example` to `.env.yaml` and add your provider settings and credentials. The chat setup reads `API_SUPPLIER`, `MODEL_NAME`, `OPENAI_API_KEY`, and `HF_TOKEN`; Azure configurations also use `AZURE_API_URL` and `AZURE_API_VERSION`. The real `.env.yaml` is ignored by Git; keep credentials private and follow your provider's key-handling guidance.
 7. Run the demo at [demo.ipynb](demos/demo.ipynb). Depending on your machine, it may take ~15 minutes to complete. Example outputs are shown in the notebook and saved at [./results/demo](https://github.com/fengchen025/PhenoAssistant/tree/v2/results/demo).
+
+### Start the local FastAPI interface
+
+From the repository root, start the HTTP API:
+
+```bash
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+The interactive API page is at `http://127.0.0.1:8000/docs`. The API accepts chat requests at `POST /api/chat` and lists registered tools at `GET /api/tools`. See the [MCP guide](README_MCP.md#run-the-local-http-api) for request format, CORS settings, and security limits. This is a local development interface; do not expose it publicly as-is.
 
 ---
 

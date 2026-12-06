@@ -174,7 +174,7 @@ dependencies:
     - eval-type-backport==0.2.0
     - evaluate==0.4.3
     - faker==19.13.0
-    - fastapi==0.115.7
+    - fastapi==0.165.2
     - fastjsonschema==2.20.0
     - fh-llm-client==0.0.11
     - fhaviary==0.18.0
@@ -333,7 +333,6 @@ dependencies:
     - sqlalchemy==2.0.36
     - sqlglot==25.32.1
     - sqlglotrs==0.3.0
-    - starlette==0.45.2
     - statsmodels==0.14.4
     - supervision==0.24.0
     - sympy==1.13.1
